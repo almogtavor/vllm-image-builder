@@ -94,6 +94,9 @@ ARG CUDA_BINDINGS_VERSION=13.0.3
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv pip install "cuda-bindings==${CUDA_BINDINGS_VERSION}" "cuda-python==${CUDA_BINDINGS_VERSION}"
 
+# Ship .pyc files: the pod user cannot write __pycache__, so every process start recompiled all imports
+RUN python3 -m compileall -q -j 0 /opt/vllm/lib/python${PYTHON_VERSION}/site-packages /opt/vllm-source/vllm || true
+
 # Runtime environment
 ENV VLLM_USAGE_SOURCE=production-docker-image \
     VLLM_WORKER_MULTIPROC_METHOD=fork \
